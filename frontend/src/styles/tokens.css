@@ -1,0 +1,101 @@
+/* Design tokens. Brand: pine green on silver. Shell #0F3B2E pine, brand/interactive #1B6B4A (light pine in
+   dark mode, with dark text via --on-brand), silver neutrals for surfaces. Brand pine is kept darker and cooler
+   than the low-severity green (#16A36A); severity always carries a text label. --purple = special states
+   (exception, baseline, rollback) as slate. Token names are historical (--blue = brand, --navy = shell). */
+:root {
+  --navy: #0F3B2E;
+  --navy-2: #134535;
+  --navy-3: #1A5040;
+  --nav-text: #D3E6DC;
+  --nav-muted: #93B5A5;
+  --nav-active: #1D5A47;
+  --blue: #1B6B4A;
+  --blue-strong: #145538;
+  --blue-soft: #E3F1E9;
+  --on-brand: #FFFFFF;                  /* text on brand fills (buttons, active pager) */
+  --link: #17603F;                      /* text links: brand in light, lighter tint in dark */
+  --bg: #F2F4F5;
+  --surface: #FFFFFF;
+  --surface-2: #F8F9FA;
+  --surface-3: #ECEFF1;
+  --text: #1A1F22;
+  --text-2: #3A4247;
+  --muted: #626B71;
+  --border: #DDE2E5;
+  --border-strong: #C5CCD1;
+  --critical: #E53935;
+  --critical-soft: #FDECEC;
+  --critical-text: #C62828;
+  --high: #F59E0B;
+  --high-soft: #FEF3E2;
+  --high-text: #B45309;
+  --medium: #F6C344;
+  --medium-soft: #FEF8E4;
+  --medium-text: #8A6100;
+  --low: #16A36A;
+  --low-soft: #E6F6EF;
+  --low-text: #0F7A4F;
+  --purple: #4A5468;
+  --purple-soft: #E3E6EB;
+  --purple-text: #2B3340;
+  --info-soft: #EDF1F3;
+  --grey-soft: #EFF1F2;
+  --shadow: 0 1px 2px rgba(26, 31, 34, 0.05), 0 2px 8px rgba(26, 31, 34, 0.04);
+  --shadow-lg: 0 12px 40px rgba(26, 31, 34, 0.18);
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --topbar-h: 64px;
+  --nav-w: 216px;
+  --font: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-ar: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --navy: #0B2A20;
+  --navy-2: #0F3226;
+  --navy-3: #143B2E;
+  --nav-text: #CFE3D8;
+  --nav-muted: #8DAE9E;
+  --nav-active: #1A4A3A;
+  --blue: #6CC79C;
+  --blue-strong: #8AD6B2;
+  --blue-soft: #17352A;
+  --on-brand: #0B1A13;
+  --link: #8AD6B2;
+  --bg: #0F1214;
+  --surface: #171B1E;
+  --surface-2: #1B2023;
+  --surface-3: #22282C;
+  --text: #E6EAEC;
+  --text-2: #C6CDD1;
+  --muted: #969FA5;
+  --border: #2A3135;
+  --border-strong: #363E43;
+  --critical: #F0524F;
+  --critical-soft: #3A1A20;
+  --critical-text: #FF8A86;
+  --high: #F7A928;
+  --high-soft: #3A2A12;
+  --high-text: #FFC266;
+  --medium: #F2C94C;
+  --medium-soft: #36301A;
+  --medium-text: #F2D27A;
+  --low: #2BB57C;
+  --low-soft: #12332A;
+  --low-text: #5ED6A0;
+  --purple: #8C95A6;
+  --purple-soft: #262B33;
+  --purple-text: #C9D0DB;
+  --info-soft: #1E2427;
+  --grey-soft: #1C2124;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}

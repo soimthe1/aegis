@@ -1,0 +1,34 @@
+{% macro pill(status, text=None) -%}<span class="pill s-{{ status }}">{{ _(text or status) }}</span>{%- endmacro %}
+{% macro csrf_fields() -%}<input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="form_id" value="{{ form_id }}">{%- endmacro %}
+{% macro provider_icon(name) -%}<span class="icon">{% if name == 'kev' %}{% include "icons/kev.svg" %}{% elif name == 'epss' %}{% include "icons/epss.svg" %}{% else %}{% include "icons/vulnerabilities.svg" %}{% endif %}</span>{%- endmacro %}
+{% macro states(p) -%}
+  {%- if p.from_state %}<span class="mono">{{ p.from_state.values()|join(', ') }}</span> &rarr; {% elif p.coverage == 'incremental' %}<span class="muted">{{ _("start") }}</span> &rarr; {% endif -%}
+  <span class="mono">{{ p.to_state.values()|join(', ') }}</span>
+{%- endmacro %}
+{% macro provider_card(c, detail_link=True) %}
+<div class="card">
+  <div class="health-bar {{ c.health }}"></div>
+  <h2>{{ provider_icon(c.name) }}{% if detail_link %}<a href="/providers/{{ c.name }}">{{ c.name|upper }}</a>{% else %}{{ c.name|upper }}{% endif %}
+    {{ pill(c.health, c.health_text) }}<span class="spacer"></span>
+    <span class="muted small">{{ _(c.coverage) }} &middot; {{ _(c.conf.mode) }}</span></h2>
+  <dl class="kv">
+    <dt>{{ _("Last success") }}</dt><dd>{{ c.state.last_success_at|dt if c.state else '-' }} <span class="muted">({{ (c.state.last_success_at if c.state else None)|ago }})</span></dd>
+    <dt>{{ _("Last attempt") }}</dt><dd>{{ c.state.last_attempt_at|dt if c.state else '-' }}</dd>
+    <dt>{{ _("Next sync") }}</dt><dd>{% if c.next_sync %}{{ c.next_sync|dt }} <span class="muted">({{ c.next_sync|ago }})</span>{% else %}<span class="muted">{{ _("schedule disabled") }}</span>{% endif %}</dd>
+    {% if c.coverage == 'incremental' %}
+    <dt>{{ _("Cursor") }}</dt><dd class="mono">{{ c.state.cursor|dt if c.state else '-' }}</dd>
+    <dt>{{ _("Baseline sync") }}</dt><dd>{% if c.state and c.state.baseline_complete %}{{ pill('ok', 'complete corpus') }}{% else %}{{ pill('warn', 'not complete') }}{% endif %}</dd>
+    {% endif %}
+    <dt>{{ _("Dataset version") }}</dt><dd class="mono">{{ c.state.dataset_version if c.state and c.state.dataset_version else '-' }}</dd>
+    <dt>{{ _("Records stored") }}</dt><dd>{{ '{:,}'.format(c.records) }}</dd>
+    <dt>{{ _("Last run") }}</dt><dd>{% if c.last_run %}{{ pill(c.last_run.status) }} {{ _(c.last_run.mode) }} &middot; {{ _("new") }} {{ c.last_run.new }}, {{ _("changed") }} {{ c.last_run.modified }}{% if c.last_run.drift %}, {{ _("drift") }} {{ c.last_run.drift }}{% endif %}, {{ _("retries") }} {{ c.last_run.retries }}{% else %}<span class="muted">{{ _("none") }}</span>{% endif %}</dd>
+    <dt>{{ _("Validation") }}</dt><dd>{{ pill(c.state.validation_status if c.state else 'unknown') }}</dd>
+    <dt>{{ _("Failures") }}</dt><dd>{{ c.state.consecutive_failures if c.state else 0 }} {{ _("consecutive") }} / {{ c.state.total_failures if c.state else 0 }} {{ _("total") }}</dd>
+    {% if c.state and c.state.last_error %}<dt>{{ _("Last error") }}</dt><dd class="err">{{ c.state.last_error }}</dd>{% endif %}
+  </dl>
+  <div class="row" style="margin-top:8px">
+    <form class="inline" method="post" action="/providers/{{ c.name }}/sync">{{ csrf_fields() }}<input type="hidden" name="mode" value="auto">
+      <button class="small">{{ _('Retry') if c.last_run and c.last_run.status == 'failed' else _('Sync now') }}</button></form>
+  </div>
+</div>
+{% endmacro %}

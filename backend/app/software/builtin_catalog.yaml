@@ -1,0 +1,116 @@
+# Built-in software identities and deterministic mapping rules.
+#
+# Every CPE vendor/product below was checked against the NVD CPE dictionary. Rules match the
+# NORMALISED name (app/software/normalize.py: lower case, no "(64-bit)", no dotted versions) and,
+# optionally, the normalised publisher. Templates build the canonical version from regex groups:
+#   {n1}.. groups of `name`, {v1}.. groups of `version`, {version} = cleaned raw version.
+# `version_source: name` applies `version` to the RAW display name instead of the raw version
+# (Python's ARP version 3.11.5150.0 is not its release number; the name "Python 3.11.5" is).
+#
+# Products deliberately NOT listed here (e.g. Microsoft Teams, .NET Framework) are resolved by
+# CPE-index suggestion and go to Software Mapping Review.
+#
+# key: stable identifier - never rename (analyst overrides refer to it).
+
+products:
+  - {key: google-chrome, vendor: Google, product: Chrome, cpe: "a:google:chrome",
+     rules: [{key: google-chrome, name: '^google chrome$', publisher: '^google'}]}
+  - {key: microsoft-edge, vendor: Microsoft, product: Edge (Chromium), cpe: "a:microsoft:edge_chromium",
+     rules: [{key: microsoft-edge, name: '^microsoft edge$', publisher: '^microsoft'}]}
+  - {key: mozilla-firefox, vendor: Mozilla, product: Firefox, cpe: "a:mozilla:firefox",
+     rules: [{key: mozilla-firefox, name: '^mozilla firefox$', publisher: '^mozilla'}]}
+  - {key: mozilla-firefox-esr, vendor: Mozilla, product: Firefox ESR, cpe: "a:mozilla:firefox_esr",
+     rules: [{key: mozilla-firefox-esr, name: '^mozilla firefox esr$', publisher: '^mozilla'}]}
+  - {key: mozilla-thunderbird, vendor: Mozilla, product: Thunderbird, cpe: "a:mozilla:thunderbird",
+     rules: [{key: mozilla-thunderbird, name: '^mozilla thunderbird$', publisher: '^mozilla'}]}
+  - {key: 7zip, vendor: 7-Zip, product: 7-Zip, cpe: "a:7-zip:7-zip",
+     rules: [{key: 7zip, name: '^7 zip$', publisher: '^igor pavlov$'}]}
+  - {key: notepadpp, vendor: Notepad++, product: Notepad++, cpe: "a:notepad-plus-plus:notepad++",
+     rules: [{key: notepadpp, name: '^notepad\+\+$'}]}
+  - {key: oracle-jre, vendor: Oracle, product: Java Runtime Environment, cpe: "a:oracle:jre",
+     rules: [{key: oracle-jre-8, name: '^java (\d+) update (\d+)$', publisher: '^oracle',
+              version_template: '1.{n1}.0', update_template: 'update_{n2}'}]}
+  - {key: oracle-jdk, vendor: Oracle, product: Java SE Development Kit, cpe: "a:oracle:jdk",
+     rules: [{key: oracle-jdk, name: '^java se development kit$', publisher: '^oracle',
+              version: '^(\d+\.\d+\.\d+)', version_template: '{v1}'}]}
+  - {key: openssl, vendor: OpenSSL, product: OpenSSL, cpe: "a:openssl:openssl",
+     rules: [{key: openssl, name: '^(openssl|openssl light|libssl3|libssl1.1)$'}]}
+  - {key: adobe-reader-dc, vendor: Adobe, product: Acrobat Reader DC, cpe: "a:adobe:acrobat_reader_dc",
+     rules: [{key: adobe-reader-dc, name: '^adobe acrobat reader( dc)?$', publisher: '^adobe'}]}
+  - {key: vlc, vendor: VideoLAN, product: VLC media player, cpe: "a:videolan:vlc_media_player",
+     rules: [{key: vlc, name: '^vlc media player$', publisher: '^videolan'}]}
+  - {key: putty, vendor: PuTTY, product: PuTTY, cpe: "a:putty:putty",
+     rules: [{key: putty, name: '^putty( release)?$', publisher: '^simon tatham',
+              version: '^(\d+\.\d+)', version_template: '{v1}'}]}
+  - {key: winscp, vendor: WinSCP, product: WinSCP, cpe: "a:winscp:winscp",
+     rules: [{key: winscp, name: '^winscp$', publisher: '^martin prikryl'}]}
+  - {key: python, vendor: Python Software Foundation, product: Python, cpe: "a:python:python",
+     rules: [{key: python-windows, name: '^python$', publisher: '^python software foundation$', version_source: name,
+              version: 'Python (\d+\.\d+\.\d+)', version_template: '{v1}'},
+             {key: python-linux, name: '^python3(\.\d+)?$', platform: linux}]}
+  - {key: git, vendor: Git, product: Git, cpe: "a:git-scm:git",
+     rules: [{key: git, name: '^git$', publisher: '^git development community$'},
+             {key: git-linux, name: '^git$', platform: linux}]}
+  - {key: wireshark, vendor: Wireshark, product: Wireshark, cpe: "a:wireshark:wireshark",
+     rules: [{key: wireshark, name: '^wireshark$', publisher: '^wireshark'}]}
+  - {key: teamviewer, vendor: TeamViewer, product: TeamViewer, cpe: "a:teamviewer:teamviewer",
+     rules: [{key: teamviewer, name: '^teamviewer$', publisher: '^teamviewer'}]}
+  - {key: anydesk, vendor: AnyDesk, product: AnyDesk, cpe: "a:anydesk:anydesk",
+     rules: [{key: anydesk, name: '^anydesk$', publisher: '^anydesk'}]}
+  - {key: filezilla, vendor: FileZilla, product: FileZilla Client, cpe: "a:filezilla-project:filezilla_client",
+     rules: [{key: filezilla, name: '^filezilla$', publisher: '^tim kosse$'}]}
+  - {key: libreoffice, vendor: The Document Foundation, product: LibreOffice, cpe: "a:libreoffice:libreoffice",
+     rules: [{key: libreoffice, name: '^libreoffice$', publisher: '^document foundation$'}]}
+  - {key: virtualbox, vendor: Oracle, product: VM VirtualBox, cpe: "a:oracle:vm_virtualbox",
+     rules: [{key: virtualbox, name: '^oracle vm virtualbox$', publisher: '^oracle'}]}
+  - {key: powershell, vendor: Microsoft, product: PowerShell, cpe: "a:microsoft:powershell",
+     rules: [{key: powershell, name: '^powershell 7$', publisher: '^microsoft'}]}
+  - {key: docker-desktop, vendor: Docker, product: Docker Desktop, cpe: "a:docker:desktop",
+     rules: [{key: docker-desktop, name: '^docker desktop$', publisher: '^docker'}]}
+  - {key: vmware-tools, vendor: VMware, product: VMware Tools, cpe: "a:vmware:tools",
+     rules: [{key: vmware-tools, name: '^vmware tools$', publisher: '^vmware'}]}
+  - {key: vscode, vendor: Microsoft, product: Visual Studio Code, cpe: "a:microsoft:visual_studio_code",
+     rules: [{key: vscode, name: '^microsoft visual studio code( user)?$', publisher: '^microsoft'}]}
+  - {key: sqlserver-2019, vendor: Microsoft, product: SQL Server 2019, cpe: "a:microsoft:sql_server_2019",
+     rules: [{key: sqlserver-2019, name: '^sql server 2019 database engine services$', publisher: '^microsoft'}]}
+  - {key: ms-office, vendor: Microsoft, product: Office, cpe: "a:microsoft:office",
+     rules: [{key: ms-office, name: '^microsoft office (professional plus|standard) (2016|2019)$',
+              publisher: '^microsoft', version_template: '{n2}'}]}
+  # Linux packages (dpkg/rpm): epoch and distribution release are stripped from the version.
+  - {key: openssh, vendor: OpenBSD, product: OpenSSH, cpe: "a:openbsd:openssh",
+     rules: [{key: openssh, name: '^(openssh server|openssh client|openssh)$', platform: linux}]}
+  - {key: nginx, vendor: F5, product: nginx, cpe: "a:f5:nginx",
+     rules: [{key: nginx, name: '^nginx( core)?$', platform: linux}]}
+  - {key: apache-httpd, vendor: Apache, product: HTTP Server, cpe: "a:apache:http_server",
+     rules: [{key: apache-httpd, name: '^(apache2|httpd)$', platform: linux}]}
+  - {key: apache-tomcat, vendor: Apache, product: Tomcat, cpe: "a:apache:tomcat",
+     rules: [{key: apache-tomcat, name: '^tomcat(9|10)?$', platform: linux}]}
+  - {key: log4j, vendor: Apache, product: Log4j, cpe: "a:apache:log4j",
+     rules: [{key: log4j, name: '^(liblog4j2 java|log4j)$', platform: linux}]}
+  - {key: xz, vendor: Tukaani, product: XZ Utils, cpe: "a:tukaani:xz",
+     rules: [{key: xz, name: '^(xz utils|xz|liblzma5)$', platform: linux}]}
+  - {key: postgresql, vendor: PostgreSQL, product: PostgreSQL, cpe: "a:postgresql:postgresql",
+     rules: [{key: postgresql, name: '^postgresql( \d+)?( server)?$', platform: linux}]}
+  - {key: mysql, vendor: Oracle, product: MySQL Server, cpe: "a:oracle:mysql",
+     rules: [{key: mysql, name: '^mysql server( \d+)?$', platform: linux}]}
+  - {key: nodejs, vendor: Node.js, product: Node.js, cpe: "a:nodejs:node.js",
+     rules: [{key: nodejs, name: '^(nodejs|node.js)$'}]}
+  - {key: elasticsearch, vendor: Elastic, product: Elasticsearch, cpe: "a:elastic:elasticsearch",
+     rules: [{key: elasticsearch, name: '^elasticsearch$'}]}
+  # Operating systems listed in the catalogue as software entries (source_type os); the build decides the release.
+  - {key: windows-10-21h2, vendor: Microsoft, product: Windows 10 21H2, cpe: "o:microsoft:windows_10_21h2", type: operating_system,
+     rules: [{key: windows-10-21h2, name: '^microsoft windows 10 ', version: '^(10\.0\.19044\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-10-22h2, vendor: Microsoft, product: Windows 10 22H2, cpe: "o:microsoft:windows_10_22h2", type: operating_system,
+     rules: [{key: windows-10-22h2, name: '^microsoft windows 10 ', version: '^(10\.0\.19045\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-11-22h2, vendor: Microsoft, product: Windows 11 22H2, cpe: "o:microsoft:windows_11_22h2", type: operating_system,
+     rules: [{key: windows-11-22h2, name: '^microsoft windows 11 ', version: '^(10\.0\.22621\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-11-23h2, vendor: Microsoft, product: Windows 11 23H2, cpe: "o:microsoft:windows_11_23h2", type: operating_system,
+     rules: [{key: windows-11-23h2, name: '^microsoft windows 11 ', version: '^(10\.0\.22631\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-11-24h2, vendor: Microsoft, product: Windows 11 24H2, cpe: "o:microsoft:windows_11_24h2", type: operating_system,
+     rules: [{key: windows-11-24h2, name: '^microsoft windows 11 ', version: '^(10\.0\.26100\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-server-2016, vendor: Microsoft, product: Windows Server 2016, cpe: "o:microsoft:windows_server_2016", type: operating_system,
+     rules: [{key: windows-server-2016, name: '^microsoft windows server 2016', version: '^(10\.0\.14393\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-server-2019, vendor: Microsoft, product: Windows Server 2019, cpe: "o:microsoft:windows_server_2019", type: operating_system,
+     rules: [{key: windows-server-2019, name: '^microsoft windows server 2019', version: '^(10\.0\.17763\.\d+)$', version_template: '{v1}'}]}
+  - {key: windows-server-2022, vendor: Microsoft, product: Windows Server 2022, cpe: "o:microsoft:windows_server_2022", type: operating_system,
+     rules: [{key: windows-server-2022, name: '^microsoft windows server 2022', version: '^(10\.0\.20348\.\d+)$', version_template: '{v1}'}]}

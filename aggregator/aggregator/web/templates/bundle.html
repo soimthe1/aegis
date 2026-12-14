@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Bundle") }} {{ b.sequence or '' }}{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/package.svg" %}</span>{{ _("Bundle") }} #{{ b.sequence or '-' }} {{ m.pill(b.status) }}{% if b.is_recovery %} {{ m.pill('recovery') }}{% endif %}</h1>
+<div class="grid cols-2">
+  <div class="card">
+    <dl class="kv">
+      <dt>{{ _("Bundle id") }}</dt><dd class="mono">{{ b.id }}</dd>
+      <dt>{{ _("Type") }}</dt><dd>{{ _(b.bundle_type) }}</dd>
+      <dt>{{ _("Sequence") }}</dt><dd>{{ b.sequence or '-' }} ({{ _("previous") }}: {{ b.previous_sequence or '-' }})</dd>
+      <dt>{{ _("Baseline") }}</dt><dd>{% if b.baseline_id %}<a href="/bundles/{{ b.baseline_id }}">#{{ b.baseline_sequence }}</a> <span class="mono small">{{ b.baseline_id }}</span>{% else %}-{% endif %}</dd>
+      <dt>{{ _("File") }}</dt><dd class="mono">{{ b.file_name or '-' }}</dd>
+      <dt>{{ _("Size") }}</dt><dd>{{ b.size|size }}{% if b.size %} ({{ '{:,}'.format(b.size) }} {{ _("bytes") }}){% endif %}</dd>
+      <dt>{{ _("Archive SHA-256") }}</dt><dd class="hash">{{ b.archive_sha256 or '-' }}</dd>
+      <dt>{{ _("Signing key") }}</dt><dd class="mono">{{ b.key_id }}</dd>
+      <dt>{{ _("Created") }}</dt><dd>{{ b.created_at|dt }}</dd>
+      <dt>{{ _("Dispatched") }}</dt><dd>{{ b.dispatched_at|dt }}</dd>
+      <dt>{{ _("Transferred") }}</dt><dd>{% if b.transferred_at %}{{ b.transferred_at|dt }} {{ _("by") }} {{ b.transferred_by }}{% elif b.status == 'dispatched' %}<form class="inline" method="post" action="/bundles/{{ b.id }}/transferred" data-confirm="{{ _('Mark as transferred?') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary">{{ _("Mark transferred") }}</button></form>{% else %}-{% endif %}</dd>
+      {% if b.is_recovery %}<dt>{{ _("Recovery reason") }}</dt><dd>{{ b.recovery_reason }}</dd><dt>{{ _("Covers sequences") }}</dt><dd>{{ b.covers_sequences|join(', ') or '-' }}</dd>{% endif %}
+      {% if b.error %}<dt>{{ _("Error") }}</dt><dd class="err">{{ b.error }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card flush">
+    <h2>{{ _("Provider states") }}</h2>
+    <table><tr><th>{{ _("Provider") }}</th><th>{{ _("Coverage") }}</th><th>{{ _("From → to") }}</th><th>{{ _("Version") }}</th><th class="num">{{ _("Total") }}</th><th class="num">{{ _("New") }}</th><th class="num">{{ _("Mod.") }}</th><th class="num">{{ _("Rej.") }}</th></tr>
+    {% for name, p in (b.providers or {}).items() %}
+      <tr><td>{{ m.provider_icon(name) }} {{ name }}</td><td>{{ _(p.coverage) }}</td><td class="small">{{ m.states(p) }}</td><td class="mono small">{{ p.dataset_version }}</td>
+        <td class="num">{{ '{:,}'.format(p.record_counts.total) }}</td><td class="num">{{ p.record_counts.new if p.record_counts.new is defined else '' }}</td>
+        <td class="num">{{ p.record_counts.modified if p.record_counts.modified is defined else '' }}</td><td class="num">{{ p.record_counts.rejected if p.record_counts.rejected is defined else '' }}</td></tr>
+    {% endfor %}</table>
+  </div>
+</div>
+<div class="card flush">
+  <h2>{{ _("Files") }}</h2>
+  <table><tr><th>{{ _("Path") }}</th><th>{{ _("Provider") }}</th><th class="num">{{ _("Records") }}</th><th class="num">{{ _("Size") }}</th><th>SHA-256</th><th>{{ _("Media type") }}</th></tr>
+  {% for f in b.files or [] %}<tr><td class="mono">{{ f.path }}</td><td>{{ f.provider }}</td><td class="num">{{ '{:,}'.format(f.records) }}</td><td class="num">{{ f.size|size }}</td><td class="hash">{{ f.sha256 }}</td><td class="small">{{ f.media_type }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">{{ _("No data files.") }}</td></tr>{% endfor %}</table>
+</div>
+{% if manifest %}
+<div class="card"><h2>{{ _("manifest.json (signed)") }}</h2><pre class="code">{{ manifest }}</pre></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Overview") }}{% endblock %}{% block refresh %}20{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/dashboard.svg" %}</span>{{ _("Overview") }}</h1>
+<div class="grid cols-3">
+  {% for c in cards %}{{ m.provider_card(c) }}{% endfor %}
+</div>
+<div class="grid cols-3">
+  <div class="card">
+    <h2><span class="icon">{% include "icons/package.svg" %}</span>{{ _("Bundles") }}</h2>
+    <dl class="kv">
+      <dt>{{ _("Baseline") }}</dt><dd>{% if baseline %}<a href="/bundles/{{ baseline.id }}">#{{ baseline.sequence }}</a> &middot; {{ baseline.created_at|dt }} {{ m.pill(baseline.status) }}{% else %}{{ m.pill('warn', 'none dispatched') }}{% endif %}</dd>
+      <dt>{{ _("Latest delta") }}</dt><dd>{% if latest_delta %}<a href="/bundles/{{ latest_delta.id }}">#{{ latest_delta.sequence }}</a> &middot; {{ latest_delta.created_at|dt }} <span class="muted">({{ latest_delta.created_at|ago }})</span>{% if latest_delta.is_recovery %} {{ m.pill('recovery') }}{% endif %}{% else %}<span class="muted">{{ _("none") }}</span>{% endif %}</dd>
+      <dt>{{ _("Next delta") }}</dt><dd>{% if next_delta %}{{ next_delta|dt }} <span class="muted">({{ next_delta|ago }})</span>{% else %}<span class="muted">{{ _("schedule disabled") }}</span>{% endif %}</dd>
+      <dt>{{ _("Pending transfer") }}</dt><dd>{% for b in pending %}<a href="/bundles/{{ b.id }}">#{{ b.sequence }}</a>{{ ", " if not loop.last }}{% else %}<span class="muted">{{ _("none") }}</span>{% endfor %}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2><span class="icon">{% include "icons/lock.svg" %}</span>{{ _("Dispatch readiness") }}</h2>
+    <table>
+      {% for name, check in ready.items() %}
+      <tr><td>{{ m.pill('ok' if check[0] else 'error', 'ok' if check[0] else 'missing') }}</td><td>{{ _(name) }}</td><td class="muted small break">{{ _(check[1]) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2><span class="icon">{% include "icons/clock.svg" %}</span>{{ _("Jobs and workers") }}</h2>
+    <div class="stats">
+      <div><div class="stat">{{ jobs.queued }}</div><div class="muted">{{ _("queued") }}</div></div>
+      <div><div class="stat">{{ jobs.running }}</div><div class="muted">{{ _("running") }}</div></div>
+      <div><div class="stat {{ 'err' if jobs.failed }}">{{ jobs.failed }}</div><div class="muted">{{ _("failed") }}</div></div>
+    </div>
+    {% include "_workers.html" %}
+  </div>
+</div>
+{% if failed_jobs or failed_bundles %}
+<div class="card flush">
+  <h2><span class="icon">{% include "icons/alert.svg" %}</span>{{ _("Recent errors") }}</h2>
+  <table>
+    <tr><th>{{ _("What") }}</th><th>{{ _("When") }}</th><th>{{ _("Error") }}</th></tr>
+    {% for b in failed_bundles %}<tr><td><a href="/bundles/{{ b.id }}">{{ _("bundle") }} {{ _(b.bundle_type) }}</a></td><td>{{ b.created_at|dt }}</td><td class="err">{{ b.error }}</td></tr>{% endfor %}
+    {% for j in failed_jobs %}<tr><td><a href="/jobs?status=failed">{{ _("job") }} #{{ j.id }} {{ _(j.kind) }}</a></td><td>{{ j.finished_at|dt }}</td><td class="err">{{ j.last_error }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

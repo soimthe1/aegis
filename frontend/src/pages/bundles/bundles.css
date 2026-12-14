@@ -1,0 +1,34 @@
+/* Bundle Imports & Sync. Logical properties only. */
+.mb { margin-bottom: 14px; }
+.bun-stepper .step span.mono { font-size: 12px; color: var(--text-2); }
+.bun-stepper .step.pending .circle { opacity: .55; }
+.bun-stepper .step.running .circle { border-color: var(--blue); color: var(--blue); }
+.bun-stepper .step.failed .circle { border-color: var(--critical); color: var(--critical); }
+.bun-stepper .step.done .circle { border-color: color-mix(in srgb, var(--low) 60%, var(--border)); }
+.bun-file { display: block; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bun-fname { font-size: 14px; overflow-wrap: anywhere; }
+.bun-details .kv { grid-template-columns: minmax(120px, 0.75fr) minmax(0, 1.5fr); font-size: 13px; }
+.bun-actions { gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+.bun-mini th, .bun-mini td { padding: 6px 8px; }
+.bun-rb-list { margin: 4px 0; padding-inline-start: 20px; display: grid; gap: 3px; }
+.bun-notes { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface-2); font-size: 13px; }
+.bun-gap { display: flex; gap: 6px; align-items: center; color: var(--high-text); margin-top: 3px; flex-wrap: wrap; }
+.bun-log { display: grid; max-height: 460px; overflow: auto; font-size: 12.5px; }
+.bun-log-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.bun-log-row.error { background: color-mix(in srgb, var(--critical-soft) 60%, transparent); }
+.bun-log-row code { display: block; max-width: 100%; white-space: pre-wrap; }
+.bun-drop { display: grid; place-items: center; gap: 6px; padding: 28px; border: 2px dashed var(--border-strong); border-radius: 12px;
+  cursor: pointer; background: var(--surface-2); text-align: center; color: var(--text-2); }
+.bun-drop:hover { border-color: var(--blue); }
+.bun-drop .icon { color: var(--blue); }
+.bun-indeterminate { width: 35% !important; animation: bun-slide 1.1s infinite ease-in-out; }
+@keyframes bun-slide { from { margin-inline-start: -35%; } to { margin-inline-start: 100%; } }
+.bun-sha { display: block; max-width: 160px; }
+.bun-detail { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bun-main { grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr); align-items: start; }
+@media (max-width: 1100px) { .bun-main { grid-template-columns: minmax(0, 1fr); } }
+.bun-main .table th { white-space: normal; line-height: 1.2; vertical-align: bottom; }
+.bun-main .table td, .bun-main .table th { padding-inline: 7px; }
+.bun-file { max-width: 250px; }
+.bun-file { max-width: 210px; }
+.list-row .kv { font-size: 12.5px; gap: 3px 10px; margin-top: 4px; }

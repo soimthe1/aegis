@@ -1,0 +1,21 @@
+:root{
+  --aegis-navy: #0F3B2E;
+  --aegis-blue: #1B6B4A;
+  --aegis-surface: #FFFFFF;
+  --aegis-background: #F2F4F5;
+  --aegis-text: #1A1F22;
+  --aegis-muted: #626B71;
+  --aegis-critical: #E53935;
+  --aegis-high: #F59E0B;
+  --aegis-medium: #F6C344;
+  --aegis-low: #16A36A;
+  --aegis-purple: #4A5468;
+  --aegis-border: #DDE2E5;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+}

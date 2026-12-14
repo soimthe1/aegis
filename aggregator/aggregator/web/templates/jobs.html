@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Jobs") }}{% endblock %}{% block refresh %}10{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/clock.svg" %}</span>{{ _("Jobs") }}</h1>
+<div class="grid cols-2">
+  <div class="card">
+    <div class="stats">
+      {% for s in ('queued', 'running', 'succeeded', 'failed') %}
+      <div><div class="stat {{ 'err' if s == 'failed' and counts[s] }}">{{ counts[s] }}</div><a class="muted" href="/jobs?status={{ s }}">{{ _(s) }}</a></div>
+      {% endfor %}
+      <div><div class="stat">&nbsp;</div><a href="/jobs">{{ _("all") }}</a></div>
+    </div>
+  </div>
+  <div class="card"><h2>{{ _("Workers") }}</h2>{% include "_workers.html" %}</div>
+</div>
+<div class="card flush">
+  <table>
+    <tr><th>{{ _("Id") }}</th><th>{{ _("Kind") }}</th><th>{{ _("Payload") }}</th><th>{{ _("Status") }}</th><th class="num">{{ _("Attempts") }}</th><th>{{ _("Created") }}</th><th>{{ _("Run after") }}</th><th>{{ _("Started") }}</th><th>{{ _("Finished") }}</th><th>{{ _("By") }}</th><th>{{ _("Error / result") }}</th><th></th></tr>
+    {% for j in jobs %}
+    <tr><td>#{{ j.id }}</td><td>{{ _(j.kind) }}</td><td class="mono small">{{ j.payload|tojson }}</td><td>{{ m.pill(j.status) }}</td>
+        <td class="num">{{ j.attempts }}/{{ j.max_attempts }}</td><td>{{ j.created_at|dt }}</td><td>{{ j.run_after|dt if j.status == 'queued' else '' }}</td>
+        <td>{{ j.started_at|dt }}</td><td>{{ j.finished_at|dt }}</td><td class="small">{{ j.requested_by or '' }}</td>
+        <td class="small">{% if j.last_error %}<span class="err">{{ j.last_error }}</span>{% elif j.result %}<span class="mono">{{ j.result|tojson }}</span>{% endif %}</td>
+        <td>{% if j.status == 'failed' %}<form class="inline" method="post" action="/jobs/{{ j.id }}/retry"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small">{{ _("Retry") }}</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="12" class="muted">{{ _("No jobs.") }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

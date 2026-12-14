@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Bundles") }}{% endblock %}{% block refresh %}30{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/package.svg" %}</span>{{ _("Bundles") }}</h1>
+<div class="grid cols-3">
+  <div class="card">
+    <h2>{{ _("Generate") }}</h2>
+    <div class="row">
+      <form class="inline" method="post" action="/bundles/generate">{{ m.csrf_fields() }}<input type="hidden" name="bundle_type" value="delta"><button>{{ _("Generate delta") }}</button></form>
+      <form class="inline" method="post" action="/bundles/generate" data-confirm="{{ _('Generate a delta even if nothing changed?') }}">{{ m.csrf_fields() }}<input type="hidden" name="bundle_type" value="delta"><input type="hidden" name="force" value="1"><button class="secondary">{{ _("Delta (even if empty)") }}</button></form>
+      <form class="inline" method="post" action="/bundles/generate" data-confirm="{{ _('Generate a full BASELINE bundle? It holds the complete corpus (large) and supersedes bundles not yet transferred.') }}">{{ m.csrf_fields() }}<input type="hidden" name="bundle_type" value="baseline"><button class="danger">{{ _("Generate baseline") }}</button></form>
+    </div>
+    {% if active_jobs %}<p class="small">{{ _("Running / queued") }}: {% for j in active_jobs %}<a href="/jobs">#{{ j.id }} {{ _(j.payload.type) }}</a> {{ m.pill(j.status) }} {% endfor %}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>{{ _("Recovery delta") }}</h2>
+    <form method="post" action="/bundles/generate" data-confirm="{{ _('Generate a recovery delta?') }}">
+      {{ m.csrf_fields() }}<input type="hidden" name="bundle_type" value="recovery">
+      <div class="row">
+        <div class="field"><label>{{ _("From sequence (last one production imported)") }}</label>
+          <select name="from_sequence"><option value="">-</option>{% for s in dispatched_sequences %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+        <div class="field"><label>{{ _("or from NVD timestamp (UTC)") }}</label><input name="from_timestamp" placeholder="2026-10-01T06:00:00Z" size="22" dir="ltr"></div>
+      </div>
+      <div class="field" style="margin-top:6px"><label>{{ _("Reason (shown to production)") }}</label><textarea name="reason" maxlength="2000" required></textarea></div>
+      <button style="margin-top:6px">{{ _("Generate recovery delta") }}</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>{{ _("Pending transfer") }}</h2>
+    <p class="muted small">{{ _("Only for a split (air-gapped) installation: dispatched bundles not yet carried across. In the standard single-machine setup the manager imports them directly; nothing to do here.") }}</p>
+    <table>{% for b in pending %}
+      <tr><td><a href="/bundles/{{ b.id }}">#{{ b.sequence }}</a></td><td>{{ _(b.bundle_type) }}{% if b.is_recovery %} {{ m.pill('recovery') }}{% endif %}</td><td class="mono small break">{{ b.file_name }}</td>
+        <td><form class="inline" method="post" action="/bundles/{{ b.id }}/transferred" data-confirm="{{ _('Mark as transferred?') }} #{{ b.sequence }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary">{{ _("Mark transferred") }}</button></form></td></tr>
+    {% else %}<tr><td class="muted">{{ _("Nothing pending.") }}</td></tr>{% endfor %}</table>
+  </div>
+</div>
+<div class="card flush">
+  <h2>{{ _("History") }}</h2>
+  <table>
+    <tr><th>{{ _("Seq") }}</th><th>{{ _("Prev") }}</th><th>{{ _("Type") }}</th><th>{{ _("Status") }}</th><th>{{ _("Created") }}</th><th>{{ _("File") }}</th><th class="num">{{ _("Size") }}</th><th>{{ _("Archive SHA-256") }}</th><th>{{ _("Key") }}</th><th class="num">NVD</th><th>{{ _("Transferred") }}</th></tr>
+    {% for b in bundles %}
+    <tr><td><a href="/bundles/{{ b.id }}">{{ b.sequence or '-' }}</a></td><td>{{ b.previous_sequence or '-' }}</td>
+        <td>{{ _(b.bundle_type) }}{% if b.is_recovery %} {{ m.pill('recovery') }}{% endif %}</td><td>{{ m.pill(b.status) }}</td>
+        <td>{{ b.created_at|dt }}</td><td class="mono small">{{ b.file_name or '' }}</td><td class="num">{{ b.size|size }}</td>
+        <td class="hash">{{ b.archive_sha256 or '' }}</td><td class="mono small">{{ b.key_id }}</td>
+        <td class="num">{{ b.providers.nvd.record_counts.total if b.providers and b.providers.nvd else '-' }}</td>
+        <td>{% if b.transferred_at %}{{ m.pill('transferred', b.transferred_at|dt) }}{% elif b.status == 'dispatched' %}<form class="inline" method="post" action="/bundles/{{ b.id }}/transferred" data-confirm="{{ _('Mark as transferred?') }} #{{ b.sequence }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary">{{ _("Mark transferred") }}</button></form>{% endif %}
+          {% if b.error %}<div class="err small">{{ b.error }}</div>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="11" class="muted">{{ _("No bundles yet. The first bundle must be a baseline.") }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

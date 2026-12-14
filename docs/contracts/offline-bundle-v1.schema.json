@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:pg-vuln-bundle:manifest:1",
+  "title": "pg-vuln-bundle manifest, contract 1.x",
+  "type": "object",
+  "required": ["contract", "contract_version", "bundle_id", "bundle_type", "recovery", "sequence",
+               "previous_sequence", "baseline", "segment", "created_at", "producer", "providers", "files"],
+  "properties": {
+    "contract": {"const": "pg-vuln-bundle"},
+    "contract_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "bundle_id": {"type": "string", "format": "uuid"},
+    "bundle_type": {"enum": ["baseline", "delta"]},
+    "recovery": {
+      "type": "object",
+      "required": ["is_recovery", "reason", "covers_sequences"],
+      "properties": {
+        "is_recovery": {"type": "boolean"},
+        "reason": {"type": ["string", "null"], "maxLength": 2000},
+        "covers_sequences": {"type": "array", "items": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "sequence": {"type": "integer", "minimum": 1},
+    "previous_sequence": {"type": ["integer", "null"], "minimum": 1},
+    "baseline": {
+      "type": "object",
+      "required": ["baseline_id", "baseline_sequence"],
+      "properties": {
+        "baseline_id": {"type": "string", "format": "uuid"},
+        "baseline_sequence": {"type": "integer", "minimum": 1}
+      }
+    },
+    "segment": {
+      "type": "object",
+      "required": ["index", "count", "set_id"],
+      "properties": {
+        "index": {"type": "integer", "minimum": 1},
+        "count": {"type": "integer", "minimum": 1, "maximum": 999},
+        "set_id": {"type": "string", "format": "uuid"}
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "producer": {
+      "type": "object",
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "name": {"type": "string", "maxLength": 128},
+        "version": {"type": "string", "maxLength": 64}
+      }
+    },
+    "providers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z0-9_]{1,32}$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["required", "schema", "schema_version", "coverage", "from_state", "to_state", "dataset_version", "record_counts"],
+        "properties": {
+          "required": {"type": "boolean"},
+          "source": {"type": "string"},
+          "schema": {"type": "string"},
+          "schema_version": {"type": "string"},
+          "coverage": {"enum": ["incremental", "snapshot"]},
+          "from_state": {"type": ["object", "null"]},
+          "to_state": {"type": "object"},
+          "dataset_version": {"type": "string"},
+          "record_counts": {
+            "type": "object",
+            "required": ["total"],
+            "properties": {"total": {"type": "integer", "minimum": 0}},
+            "additionalProperties": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "provider", "sha256", "size", "records", "media_type"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^data/[a-z0-9_]{1,32}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$"},
+          "provider": {"type": "string", "pattern": "^[a-z0-9_]{1,32}$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0},
+          "records": {"type": "integer", "minimum": 0},
+          "media_type": {"type": "string"}
+        }
+      }
+    }
+  }
+}

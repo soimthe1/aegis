@@ -1,0 +1,52 @@
+/* Software Mapping Review. Logical properties only. */
+.map-views { margin: -2px 0 14px; }
+.map-views .tabs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding-inline: 8px; }
+.map-cols { display: grid; gap: 14px; align-items: start;
+  grid-template-columns: minmax(270px, 0.82fr) minmax(0, 1.5fr) minmax(340px, 1.08fr); }
+@media (max-width: 1350px) { .map-cols { grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr); } .map-decision { grid-column: 1 / -1; } }
+@media (max-width: 1000px) { .map-cols { grid-template-columns: minmax(0, 1fr); } }
+.map-span2 { grid-column: span 2; }
+.map-queue { position: sticky; top: 0; }
+.map-queue-tools { padding: 0 14px 4px; }
+.map-sort { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.map-sort .select { width: auto; flex: 1; height: 32px; }
+.map-qlist { max-height: calc(100vh - 470px); min-height: 280px; overflow: auto; }
+.map-qrow { display: flex; gap: 10px; width: 100%; text-align: start; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--border);
+  border-inline-start: 3px solid transparent; background: none; cursor: pointer; color: var(--text); }
+.map-qrow:hover { background: var(--surface-2); }
+.map-qrow.on { background: var(--blue-soft); border-inline-start-color: var(--blue); }
+.map-qrow b { display: block; font-size: 13.5px; }
+.map-qmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.map-pager { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
+.map-ident-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+  border: 1px solid var(--border); }
+.map-ident-head h2 { font-size: 19px; display: inline; margin-inline-end: 10px; }
+.map-cand { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  cursor: pointer; background: var(--surface); }
+.map-cand:hover { border-color: var(--border-strong); }
+.map-cand.on { border-color: color-mix(in srgb, var(--blue) 55%, var(--border)); background: var(--blue-soft); }
+.map-cand input { margin-top: 3px; accent-color: var(--blue); width: 16px; height: 16px; flex: none; }
+.map-pv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.map-pv > div { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: grid; background: var(--surface-2); }
+.map-pv span { font-size: 12px; color: var(--muted); }
+.map-pv b { font-size: 20px; }
+.map-pv b.ok { color: var(--low-text); } .map-pv b.warn { color: var(--high-text); }
+.map-rationale { border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); font-size: 13px; margin-top: 5px; }
+.map-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.map-tiles .action-tile { color: var(--text); }
+.map-tiles .action-tile.approve, .map-tiles .action-tile.approve span { color: #fff; }
+.map-tiles .action-tile.reject { color: var(--critical-text); }
+.map-tiles .action-tile.modify { color: var(--blue); }
+.map-tiles .ghost-tile { border-style: dashed; color: var(--blue); }
+.map-note { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; background: var(--surface-2); }
+.map-picker { position: relative; }
+.map-drop { position: absolute; z-index: 30; inset-inline: 0; top: 40px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: var(--shadow-lg); padding: 6px; max-height: 300px; overflow: auto; }
+.map-drop h6 { margin: 6px 8px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.map-drop button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 7px 8px; border: 0; background: none;
+  border-radius: 7px; cursor: pointer; text-align: start; color: var(--text); }
+.map-drop button:hover { background: var(--surface-3); }
+.req { color: var(--critical-text); }
+.map-cols .field { align-content: start; }
+.map-queue .tabs button { padding-inline: 8px; font-size: 13px; }
+.map-queue .tabs { flex-wrap: wrap; }

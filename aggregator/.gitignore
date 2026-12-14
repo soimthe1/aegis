@@ -1,0 +1,39 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (not used; part of the workspace standard block)
+node_modules/
+
+# Build output and images (.\scripts\dev.ps1 build writes dist\)
+dist/
+build/
+*.tar
+
+# Runtime data and logs (database snapshots, work dir, dispatched bundles)
+data/
+logs/
+*.log
+.dev-pids
+
+# 7-Zip downloaded by .\scripts\dev.ps1 setup
+tools/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Real env files and keys stay local; templates (*.example) are tracked
+.env
+.env.*
+*.env
+!*.example
+*.pem
+*.key
+*.pfx

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _("System health") }}{% endblock %}{% block refresh %}30{% endblock %}
+{% block content %}
+{% set cls = {'ok': 'ok', 'degraded': 'warn', 'disabled': 'warn', 'down': 'error'} %}
+<h1><span class="icon">{% include "icons/server.svg" %}</span>{{ _("System health") }}
+  <span class="pill s-{{ cls[health.status] }}">{{ _(health.status) }}</span>
+  <span class="muted small">{{ _("Checked") }} {{ health.checked_at }} &middot; <a href="/api/health/dependencies">JSON</a></span></h1>
+{% for group in ('core', 'sources', 'bundles', 'storage') %}
+<div class="card flush">
+  <h2>{{ _(group) }}</h2>
+  <table>
+    <tr><th>{{ _("Dependency") }}</th><th>{{ _("Status") }}</th><th class="num">{{ _("Latency") }}</th><th>{{ _("Last check") }}</th><th>{{ _("Detail") }}</th></tr>
+    {% for c in health.checks if c.group == group %}
+    <tr><td>{{ _(c.name) }}</td><td><span class="pill s-{{ cls[c.status] }}">{{ _(c.status) }}</span></td>
+        <td class="num mono">{{ '%.0f'|format(c.latency_ms) }} ms</td><td class="mono small">{{ c.checked_at }}</td>
+        <td class="small break {{ 'err' if c.status == 'down' }}">{{ c.detail }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endfor %}
+<p class="muted small">{{ _("Source endpoints are checked at most once a minute (cached).") }}</p>
+{% endblock %}

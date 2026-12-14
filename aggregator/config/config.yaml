@@ -1,0 +1,124 @@
+# Aggregator (internet side) - every non-secret setting, with the values the root docker-compose.yaml needs.
+# Secrets are never here: keys ending in _env name the environment variable (.env).
+# Reference: docs/configuration.md
+
+producer:
+  id: local-aggregator                 # producer.id in every manifest; sequences count per id. Never change it once bundles exist.
+
+paths:
+  data_dir: data                       # relative to the project folder (/app in the container)
+  dispatch_dir: shared/bundles         # finished bundles appear here = the manager's intake (shared volume)
+  work_dir: data/work                  # staging while building; finished archives are copied to dispatch_dir as .partial, then renamed
+  log_file: logs/aggregator.log        # JSON log copy; empty = stdout only
+
+database:                              # own role + database on the shared PostgreSQL
+  host: postgres                       # the compose service (from source: 127.0.0.1)
+  port: 5432
+  name: aggregator
+  user: aggregator
+  password_env: DATABASE_PASSWORD
+  pool_size: 5
+
+signing:
+  key_id: local-1                      # the key the `init` service generates on first start
+  private_key_env: BUNDLE_SIGNING_KEY
+
+archive:
+  seven_zip: auto                      # auto: 7zz, 7z, 7za, 7zr on PATH, then tools\7zr.exe; or a path
+  compression_level: 7                 # -mx (LZMA2)
+  timeout_seconds: 3600
+  encrypt: false                       # optional 7z password (contract allows it; headers stay listable)
+  password_env: BUNDLE_ARCHIVE_PASSWORD
+
+bundles:
+  nvd_lines_per_file: 5000             # contract maximum
+  skip_empty_delta: true               # no NVD changes and unchanged snapshots -> no bundle
+  auto_baseline: true                  # first baseline is built as soon as every feed has synced (NVD: whole corpus)
+  delta_schedule:
+    enabled: true
+    every_minutes: 240
+    offset_minutes: 45                 # every 4 h, after the NVD sync (every 2 h) has run
+
+
+providers:
+  nvd:
+    enabled: true
+    required: true
+    mode: live                         # live | fixture (fixture: offline demo from fixture_path - never on a database holding live data)
+    fixture_path: tests/fixtures/nvd
+    base_url: https://services.nvd.nist.gov/rest/json/cves/2.0
+    api_key_env: NVD_API_KEY
+    results_per_page: 2000
+    timeout_seconds: 120
+    max_retries: 6
+    backoff_seconds: 10
+    delay_with_key_seconds: 0.7        # NVD: 50 requests / 30 s with a key
+    delay_without_key_seconds: 6.5     # NVD: 5 requests / 30 s without
+    overlap_minutes: 15                # re-read this much before the cursor (NVD indexing lag)
+    max_window_days: 120               # NVD limit for lastModStartDate/lastModEndDate
+    schedule:
+      enabled: true
+      every_minutes: 120
+      offset_minutes: 0
+    reconcile:
+      enabled: true
+      every_minutes: 43200             # every 30 days
+      offset_minutes: 0
+      lookback_days: 0                 # 0 = whole corpus
+  kev:
+    enabled: true
+    required: true
+    mode: live
+    fixture_path: tests/fixtures/kev/known_exploited_vulnerabilities.json
+    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    timeout_seconds: 120
+    max_retries: 5
+    backoff_seconds: 10
+    keep_snapshots: 30
+    schedule:
+      enabled: true
+      every_minutes: 240
+      offset_minutes: 15
+  epss:
+    enabled: true
+    required: true
+    mode: live
+    fixture_path: tests/fixtures/epss/epss_scores-current.csv
+    url: https://epss.empiricalsecurity.com/epss_scores-current.csv.gz
+    timeout_seconds: 300
+    max_retries: 5
+    backoff_seconds: 10
+    keep_snapshots: 14
+    schedule:
+      enabled: true
+      every_minutes: 720
+      offset_minutes: 30
+
+jobs:
+  poll_seconds: 2
+  lease_seconds: 300
+  max_attempts: 3
+  backoff_base_seconds: 30
+  backoff_max_seconds: 3600
+  recover_every_seconds: 30
+
+worker:
+  heartbeat_seconds: 15
+  stale_after_seconds: 90              # /api/ready fails when no worker beat for this long
+  scheduler_enabled: true
+  scheduler_tick_seconds: 30
+
+auth:
+  session_hours: 12
+  cookie_secure: false                 # true when served over HTTPS
+  ldap:                                # same switch as the manager (config/config.yaml auth.ldap)
+    enabled: false                     # false: no login (CSRF still enforced); true: sign in with an AD account
+    server_uri: ""                     # e.g. ldaps://dc.example.org:636
+    domain: ""                         # e.g. example.org
+    base_dn: ""                        # e.g. DC=example,DC=org
+    ca_file: ""                        # internal CA (PEM); empty = system trust store
+    timeout_seconds: 10
+    allowed_groups: []                 # AD groups allowed into the console; empty = every directory user
+
+logging:
+  level: INFO

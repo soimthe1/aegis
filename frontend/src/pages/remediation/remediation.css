@@ -1,0 +1,34 @@
+/* Remediation screens. Tokens + logical properties only. */
+.rem-neg { color: var(--critical-text); }
+.rem-warn { color: var(--high-text); }
+.avatar.rem-av { width: 26px; height: 26px; font-size: 10.5px; flex: none; }
+.rem-tab-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; flex-wrap: wrap; }
+.rem-filters { display: flex; gap: 8px; padding: 0 16px 10px; flex-wrap: wrap; align-items: center; }
+.rem-filters .select { width: auto; min-width: 140px; max-width: 200px; height: 32px; font-size: 13px; }
+.rem-legend-row { display: flex; align-items: center; gap: 8px; }
+.rem-legend-row .num { font-variant-numeric: tabular-nums; }
+.rem-sla-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; font-size: 11.5px; }
+.rem-sla-days > div { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-radius: 7px; background: var(--surface-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rem-main { align-items: start; }
+.select.rem-inline { height: 26px; font-size: 12px; font-weight: 600; padding-inline: 8px 22px; width: auto; border-radius: 6px; }
+.select.rem-inline.in_progress { background: var(--info-soft); color: var(--blue); border-color: color-mix(in srgb, var(--blue) 30%, transparent); }
+.select.rem-inline.blocked, .select.rem-inline.od { background: var(--critical-soft); color: var(--critical-text); border-color: color-mix(in srgb, var(--critical) 30%, transparent); }
+.select.rem-inline.not_started, .select.rem-inline.planned { background: var(--grey-soft); color: var(--text-2); }
+.rem-pick { position: relative; }
+.rem-pick-list { position: absolute; z-index: 5; top: 40px; inset-inline: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9px; box-shadow: var(--shadow-lg); padding: 4px; max-height: 300px; overflow: auto; }
+.rem-pick-list button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 7px 8px; border: 0; background: none;
+  border-radius: 6px; cursor: pointer; text-align: start; }
+.rem-pick-list button:hover { background: var(--surface-3); }
+.rem-pick-sel { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control); background: var(--surface-2); }
+.rem-scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rem-scope > div { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-2); min-width: 0; font-size: 12.5px; }
+.rem-scope > div > span:first-child { font-size: 11px; color: var(--muted); }
+.rem-scope b { overflow-wrap: anywhere; }
+.rem-stat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rem-stat > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.rem-stat span { display: block; font-size: 12px; color: var(--muted); }
+.rem-stat b { font-size: 20px; }
+.rem-text { white-space: pre-wrap; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }

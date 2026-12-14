@@ -1,0 +1,119 @@
+# Manager settings for the offline demo (demo/docker-compose.yaml). Secrets come from the compose file.
+
+ai:                                     # OPTIONAL narratives only; vulnerability truth never uses AI
+  default:                              # the one AI endpoint; switch servers by changing these lines
+    provider: ollama                    # ollama | openai (OpenAI, vLLM, any OpenAI-compatible server)
+    base_url: http://127.0.0.1:11434     # openai: http://<host>:8000/v1
+    model: gpt-oss:20b
+    suppress_thinking: true
+    timeout_seconds: 180
+    enabled: false                      # false = the app offers no AI features at all
+
+app:
+  environment_label: "Demo"
+  data_dir: data
+  cors_origins:
+    - http://localhost:5201
+    - http://127.0.0.1:5201
+  ui_dist_dir: ui                       # the built UI inside the image (/app/ui)
+
+database:
+  host: postgres                        # the demo compose service
+  port: 5432
+  name: vulnmgr
+  user: vulnmgr
+  password_env: DB_PASSWORD
+  pool_size: 10
+  statement_timeout_seconds: 0
+
+auth:
+  session_hours: 10
+  cookie_secure: false                  # true behind HTTPS
+  ldap:                                 # THE sign-in switch (manager and feed console follow the same setting)
+    enabled: false                      # false: no login - the app opens straight on the home page as administrator
+                                        # true:  login page; users sign in with their Active Directory account
+    server_uri: ""                      # e.g. ldaps://dc.example.org:636 (or ldap://...:389 + StartTLS; TLS always verified)
+    domain: ""                          # e.g. example.org - users sign in as <user>@<domain> with their own password
+    base_dn: ""                         # e.g. DC=example,DC=org
+    ca_file: ""                         # internal CA (PEM) for the directory's certificate; empty = system trust store
+    timeout_seconds: 10
+    user_roles: {}                      # AD user name -> role; wins over group_roles, e.g. jane.doe: administrator
+    group_roles: {}                     # AD group name -> role, first match wins, e.g. "Aegis Analysts": security_analyst
+    default_role: ""                    # role of any other domain user; "" = refused (e.g. read_only)
+
+bundles:
+  intake_dir: data/bundles/intake       # watched: drop .7z bundles here (or upload in the UI)
+  work_dir: data/bundles/work
+  archive_dir: data/bundles/archive
+  quarantine_dir: data/bundles/quarantine
+  trust_store: config/trust/bundle-signing-keys.json
+  seven_zip: auto                       # auto = 7zz, 7z, 7za, 7zr on PATH, then tools/7zr.exe
+  archive_password_env: ""              # set (e.g. BUNDLE_ARCHIVE_PASSWORD) only if bundles are 7z-encrypted
+  max_archive_mb: 8192
+  max_uncompressed_mb: 20480
+  max_file_mb: 2048
+  max_entries: 200000
+  max_ratio: 200
+  tool_timeout_seconds: 3600
+  intake_scan_seconds: 30
+  upload_max_mb: 8192
+  keep_work_dirs: false
+
+
+
+inventory_files:                        # the software catalogue: CSV snapshots (docs/inventory-csv.md)
+  enabled: true
+  intake_dir: data/inventory/intake     # watched: the newest *.csv is imported as a FULL snapshot of the estate
+  archive_dir: data/inventory/archive
+  rejected_dir: data/inventory/rejected
+  scan_seconds: 60
+  upload_max_mb: 512
+
+matching:
+  auto_map_confidence: 0.90             # identities at or above this are mapped automatically
+  review_floor_confidence: 0.40         # below this a suggestion is not offered
+  reconciliation_interval_hours: 168    # full catalogue x knowledge base reconciliation (weekly)
+  batch_size: 500
+
+freshness:
+  intelligence_stale_hours: 87600   # the demo seed is a fixed snapshot; never call it stale
+  inventory_stale_hours: 24
+
+worker:
+  poll_seconds: 2
+  lease_seconds: 300
+  heartbeat_seconds: 30
+  max_attempts: 5
+  retry_backoff_seconds: 30
+
+alerts:
+  evaluate_minutes: 15
+  smtp:
+    enabled: false                      # the air-gapped network may have no mail relay
+    host: ""
+    port: 25
+    starttls: false
+    sender: ""
+    username: ""
+    password_env: SMTP_PASSWORD
+  syslog:
+    enabled: false
+    host: localhost
+    port: 514
+  webhook:
+    enabled: false
+    url: ""
+    token_env: ALERT_WEBHOOK_TOKEN
+    timeout_seconds: 10
+
+reports:
+  output_dir: data/reports
+  keep_days: 90
+
+logging:
+  level: INFO
+  json_format: true
+  file: logs/manager.log
+
+ai_features:
+  narratives_profile: default

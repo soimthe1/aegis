@@ -1,0 +1,12 @@
+{% import "macros.html" as m with context %}
+<table>
+  <tr><th>{{ _("Run") }}</th><th>{{ _("Provider") }}</th><th>{{ _("Mode") }}</th><th>{{ _("Status") }}</th><th>{{ _("Started") }}</th><th>{{ _("Duration") }}</th><th>{{ _("Window / version") }}</th>
+      <th class="num">{{ _("Fetched") }}</th><th class="num">{{ _("New") }}</th><th class="num">{{ _("Changed") }}</th><th class="num">{{ _("Drift") }}</th><th class="num">{{ _("Retries") }}</th><th>{{ _("Error") }}</th></tr>
+  {% for r in runs %}
+  <tr><td>#{{ r.id }}</td><td><a href="/providers/{{ r.provider }}">{{ r.provider }}</a></td><td>{{ _(r.mode) }}</td><td>{{ m.pill(r.status) }}</td>
+      <td>{{ r.started_at|dt }}</td><td>{% if r.finished_at %}{{ '%.1f'|format((r.finished_at - r.started_at).total_seconds()) }} s{% else %}-{% endif %}</td>
+      <td class="mono small">{% if r.cursor_from %}{{ r.cursor_from|dt }} &rarr; {% endif %}{{ r.cursor_to|dt if r.cursor_to else (r.dataset_version or '-') }}</td>
+      <td class="num">{{ r.fetched }}</td><td class="num">{{ r.new }}</td><td class="num">{{ r.modified }}</td><td class="num">{{ r.drift }}</td><td class="num">{{ r.retries }}</td>
+      <td class="err small">{{ r.error or '' }}</td></tr>
+  {% else %}<tr><td colspan="13" class="muted">{{ _("No runs yet.") }}</td></tr>{% endfor %}
+</table>

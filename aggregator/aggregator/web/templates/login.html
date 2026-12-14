@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Sign in") }}{% endblock %}
+{% block content %}
+<div class="card login">
+  <h2><span class="icon">{% include "icons/lock.svg" %}</span>{{ _("Sign in with your directory account") }}</h2>
+  <form method="post" action="/login">
+    <div class="field"><label for="u">{{ _("User name") }}</label><input id="u" name="username" maxlength="64" autocomplete="username" required autofocus></div>
+    <div class="field" style="margin-top:8px"><label for="p">{{ _("Password") }}</label><input id="p" type="password" name="password" maxlength="256" autocomplete="current-password" required></div>
+    <button style="margin-top:12px">{{ _("Sign in") }}</button>
+  </form>
+</div>
+{% endblock %}

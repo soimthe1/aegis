@@ -1,0 +1,85 @@
+# Offline 5-minute demo of the manager with pre-made data (no aggregator, no internet):
+#
+#   docker compose -f demo/docker-compose.yaml up --build
+#   open http://localhost:8096   (no login)
+#
+# What happens: PostgreSQL starts, `setup` migrates and creates the admin, then drops
+#   seed/vulnbundle-*-baseline-c1.7z  -> bundle intake      (21 real NVD CVEs + CISA KEV + EPSS, signed by the
+#                                                            aggregator test suite; demo trust store only)
+#   seed/inventory.csv                -> inventory intake   (8 hosts, 20 installations)
+# and the worker imports both: ~12 exposures, plus a few identities waiting in Software Mapping Review.
+#
+# Reset everything:  docker compose -f demo/docker-compose.yaml down -v
+# Demo passwords below are public; for a real installation use the root docker-compose.yaml (README.md).
+
+name: aegis-demo
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  image: aegis-manager:demo
+  environment:
+    APP_ENV: dev                       # demo/config/config.yaml only
+    DB_PASSWORD: demo-db-pass
+  volumes:
+    - ./config:/app/config:ro
+    - data:/app/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vulnmgr
+      POSTGRES_PASSWORD: demo-db-pass
+      POSTGRES_DB: vulnmgr
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "vulnmgr"]
+      interval: 2s
+      retries: 30
+
+  setup:
+    <<: *app
+    volumes:
+      - ./config:/app/config:ro
+      - ./seed:/seed:ro
+      - data:/app/data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        python -m app.cli migrate
+        if [ ! -f /app/data/.seeded ]; then
+          mkdir -p /app/data/bundles/intake /app/data/inventory/intake
+          cp /seed/*.7z /app/data/bundles/intake/
+          cp /seed/inventory.csv /app/data/inventory/intake/
+          touch /app/data/.seeded
+        fi
+    restart: "no"
+
+  app:
+    <<: *app
+    ports:
+      - "8096:8080"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  data:

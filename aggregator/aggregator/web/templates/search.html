@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Search") }}{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/vulnerabilities.svg" %}</span>{{ _("Search results") }} <span class="muted mono">{{ query }}</span></h1>
+{% if too_short %}<div class="card muted">{{ _("Enter at least 3 characters.") }}</div>{% else %}
+<div class="card flush">
+  <h2>{{ _("CVE records") }}</h2>
+  <table><tr><th>CVE</th><th>{{ _("Status in NVD") }}</th><th>{{ _("Last modified") }}</th><th>{{ _("In KEV") }}</th><th class="num">{{ _("EPSS score") }}</th></tr>
+  {% for c in cves %}<tr><td class="mono">{{ c.cve_id }}</td><td>{{ c.vuln_status or '-' }}</td><td>{{ c.last_modified|dt }}</td>
+    <td>{{ m.pill('error', 'yes') if c.cve_id in kev_ids else _('no') }}</td><td class="num mono">{{ epss.get(c.cve_id, '-') }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">{{ _("No matches.") }}</td></tr>{% endfor %}</table>
+</div>
+<div class="card flush">
+  <h2>{{ _("Bundles") }}</h2>
+  <table>{% for b in bundles %}<tr><td><a href="/bundles/{{ b.id }}">#{{ b.sequence or '-' }}</a></td><td>{{ _(b.bundle_type) }}</td><td>{{ m.pill(b.status) }}</td><td class="mono small">{{ b.file_name or '' }}</td><td>{{ b.created_at|dt }}</td></tr>
+  {% else %}<tr><td class="muted">{{ _("No matches.") }}</td></tr>{% endfor %}</table>
+</div>
+<div class="card flush">
+  <h2>{{ _("Jobs") }}</h2>
+  <table>{% for j in jobs %}<tr><td>#{{ j.id }}</td><td>{{ _(j.kind) }}</td><td>{{ m.pill(j.status) }}</td><td class="mono small">{{ j.payload|tojson }}</td><td>{{ j.created_at|dt }}</td></tr>
+  {% else %}<tr><td class="muted">{{ _("No matches.") }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}

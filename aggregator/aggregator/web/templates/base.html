@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - {{ _("Aegis Feed Gateway") }}</title>
+  <link rel="icon" href="/static/aegis_mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-refresh="{% block refresh %}0{% endblock %}">
+{% set p = request.url.path %}
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/aegis_mark.svg" alt=""><span>{{ _("Aegis Feed Gateway") }}</span></a>
+  {% if session %}
+  <form class="search" method="get" action="/search" role="search">
+    <input type="search" name="q" value="{{ query or '' }}" maxlength="64" placeholder="{{ _('Search CVE, bundle, job') }}" aria-label="{{ _('Search') }}">
+  </form>
+  {% endif %}
+  <span class="spacer"></span>
+  <div class="switch" role="group" aria-label="{{ _('Theme') }}">
+    <button type="button" data-set-theme="light" aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">{{ _("Light") }}</button>
+    <button type="button" data-set-theme="dark" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">{{ _("Dark") }}</button>
+  </div>
+  <div class="switch" role="group" aria-label="{{ _('Language') }}">
+    <button type="button" data-set-lang="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}" lang="en">EN</button>
+    <button type="button" data-set-lang="ar" aria-pressed="{{ 'true' if lang == 'ar' else 'false' }}" lang="ar">العربية</button>
+  </div>
+  {% if session %}<div class="user"><span class="icon">{% include "icons/user.svg" %}</span>{{ session.username }}</div>{% endif %}
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <nav>
+      <a href="/" class="{{ 'active' if p == '/' }}"><span class="icon">{% include "icons/dashboard.svg" %}</span><span class="label">{{ _("Overview") }}</span></a>
+      <a href="/providers" class="{{ 'active' if p.startswith('/providers') }}"><span class="icon">{% include "icons/database.svg" %}</span><span class="label">{{ _("Providers") }}</span></a>
+      <a href="/bundles" class="{{ 'active' if p.startswith('/bundles') }}"><span class="icon">{% include "icons/package.svg" %}</span><span class="label">{{ _("Bundles") }}</span></a>
+      <a href="/jobs" class="{{ 'active' if p.startswith('/jobs') }}"><span class="icon">{% include "icons/clock.svg" %}</span><span class="label">{{ _("Jobs") }}</span></a>
+      <a href="/health" class="{{ 'active' if p.startswith('/health') }}"><span class="icon">{% include "icons/server.svg" %}</span><span class="label">{{ _("System health") }}</span></a>
+      <a href="/settings" class="{{ 'active' if p.startswith('/settings') }}"><span class="icon">{% include "icons/settings.svg" %}</span><span class="label">{{ _("Settings") }}</span></a>
+    </nav>
+    {% if shell %}
+    <div class="section">
+      <h3>{{ _("Status") }}</h3>
+      <div><span>{{ _("Producer") }}</span><span class="mono">{{ producer_id }}</span></div>
+      <div><span>{{ _("Environment") }}</span>{% if app_env != "prod" %}<span class="env-badge">{{ app_env|upper }}</span>{% else %}<span>PROD</span>{% endif %}</div>
+      <div><span>{{ _("Worker") }}</span><span class="pill s-{{ 'ok' if shell.worker_ok else 'error' }}">{{ _('alive') if shell.worker_ok else _('no worker') }}</span></div>
+      <div><span>{{ _("Pending transfer") }}</span><a href="/bundles">{{ shell.pending }}</a></div>
+      <div><span>{{ _("Failed jobs") }}</span><a href="/jobs?status=failed" class="{{ 'err' if shell.failed_jobs }}">{{ shell.failed_jobs }}</a></div>
+    </div>
+    {% endif %}
+    <div class="grow"></div>
+    {% if session and auth_enabled %}
+    <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>{{ _("Sign out") }}</button></form>
+    {% endif %}
+  </aside>
+  <main>
+    {% if notice %}<div class="notice ok"><span class="icon">{% include "icons/check.svg" %}</span>{{ notice }}</div>{% endif %}
+    {% if error %}<div class="notice bad"><span class="icon">{% include "icons/alert.svg" %}</span>{{ error }}</div>{% endif %}
+    {% block content %}{% endblock %}
+    <footer>Aegis aggregator {{ version }} &middot; {{ _("offline bundle contract") }} 1.0</footer>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "keys": [
+    {
+      "key_id": "agg-dev-2026-01",
+      "algorithm": "Ed25519",
+      "public_key": "YMSIk9u1932IaeXjq8Z7qaol614i8Y6uW4kMljhEFzg=",
+      "status": "active",
+      "not_before": "2026-10-08T00:00:00Z",
+      "not_after": null,
+      "demo": true,
+      "comment": "DEVELOPMENT key of the aggregator test suite (seed only in the developer .env); demo - refused in production mode"
+    }
+  ]
+}

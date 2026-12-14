@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ card.name|upper }}{% endblock %}{% block refresh %}20{% endblock %}
+{% block content %}
+<h1>{{ m.provider_icon(card.name) }}{{ card.name|upper }} <span class="muted small mono">{{ card.conf.base_url if card.name == 'nvd' else card.conf.url }}</span></h1>
+<div class="grid cols-2">
+  {{ m.provider_card(card, detail_link=False) }}
+  <div class="card">
+    <h2>{{ _("Actions") }}</h2>
+    <p class="muted small">{{ _("Jobs run in the worker. \"Sync now\" runs a baseline when no cursor exists, otherwise an incremental sync.") }}</p>
+    <div class="row">
+      <form class="inline" method="post" action="/providers/{{ card.name }}/sync">{{ m.csrf_fields() }}<input type="hidden" name="mode" value="auto"><button>{{ _("Sync now") }}</button></form>
+      {% if card.coverage == 'incremental' %}
+      <form class="inline" method="post" action="/providers/{{ card.name }}/sync" data-confirm="{{ _('Re-fetch the complete corpus? This can take hours.') }}">{{ m.csrf_fields() }}<input type="hidden" name="mode" value="baseline"><button class="secondary">{{ _("Full baseline sync") }}</button></form>
+      <form class="inline" method="post" action="/providers/{{ card.name }}/sync" data-confirm="{{ _('Run a reconciliation (re-fetch and compare content hashes)?') }}">{{ m.csrf_fields() }}<input type="hidden" name="mode" value="reconcile"><button class="secondary">{{ _("Reconcile now") }}</button></form>
+      {% endif %}
+    </div>
+    {% if card.coverage == 'incremental' and card.state %}
+    <dl class="kv" style="margin-top:10px">
+      <dt>{{ _("Last reconciliation") }}</dt><dd>{{ card.state.last_reconcile_at|dt }}{% if card.state.last_reconcile_drift is not none %} &middot; {{ _("drift repaired") }}: {{ card.state.last_reconcile_drift }}{% endif %}</dd>
+      <dt>{{ _("Overlap") }}</dt><dd>{{ card.conf.overlap_minutes }} {{ _("min, windows of at most") }} {{ card.conf.max_window_days }} {{ _("days") }}</dd>
+    </dl>
+    {% endif %}
+    <h2 style="margin-top:12px">{{ _("Recent jobs") }}</h2>
+    <table>{% for j in jobs %}<tr><td>#{{ j.id }}</td><td>{{ _(j.payload.mode or 'auto') }}</td><td>{{ m.pill(j.status) }}</td><td>{{ j.created_at|dt }}</td><td class="err small">{{ j.last_error or '' }}</td></tr>{% else %}<tr><td class="muted">{{ _("none") }}</td></tr>{% endfor %}</table>
+  </div>
+</div>
+{% if snapshots %}
+<div class="card flush">
+  <h2>{{ _("Stored snapshots") }}</h2>
+  <table><tr><th>{{ _("Dataset version") }}</th><th>{{ _("To state") }}</th><th class="num">{{ _("Records") }}</th><th class="num">{{ _("Size") }}</th><th>SHA-256</th><th>{{ _("Fetched") }}</th><th>{{ _("File") }}</th></tr>
+  {% for s in snapshots %}<tr><td class="mono">{{ s.dataset_version }}</td><td class="mono small">{{ s.to_state.values()|join(', ') }}</td><td class="num">{{ '{:,}'.format(s.records) }}</td><td class="num">{{ s.size|size }}</td><td class="hash">{{ s.sha256 }}</td><td>{{ s.fetched_at|dt }}</td><td>{{ m.pill('ok', 'kept') if s.file_present else m.pill('unknown', 'pruned') }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+<div class="card flush"><h2>{{ _("Sync run history") }}</h2>{% include "_runs.html" %}</div>
+{% endblock %}

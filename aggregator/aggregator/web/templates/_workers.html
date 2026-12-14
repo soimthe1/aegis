@@ -1,0 +1,9 @@
+{% import "macros.html" as m with context %}
+<table style="margin-top:6px">
+  {% for w in workers %}
+  {% set age = [(db_now - w.heartbeat_at).total_seconds(), 0]|max %}
+  <tr><td>{{ m.pill('ok' if age <= stale_after else 'error', 'alive' if age <= stale_after else 'stale') }}</td>
+      <td class="mono small">{{ w.id }}</td><td class="small">{{ _('scheduler') if w.is_scheduler }}{% if w.current_job_id %} {{ _("job") }} #{{ w.current_job_id }}{% endif %}</td>
+      <td class="small muted">{{ age|int }} {{ _("s ago") }}</td></tr>
+  {% else %}<tr><td>{{ m.pill('error', 'no worker') }}</td><td class="muted">{{ _("No worker heartbeat - start the worker process.") }}</td></tr>{% endfor %}
+</table>

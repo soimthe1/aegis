@@ -1,0 +1,21 @@
+hostname,asset_type,os_family,os_name,os_version,criticality,environment,business_unit,owner,ip_addresses,software_name,software_version,publisher,install_path
+WEB-01,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.11,OpenSSL,3.0.2,OpenSSL Project,
+WEB-01,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.11,OpenSSH,9.6p1,OpenBSD,
+WEB-01,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.11,nginx,1.24.0,F5,
+WEB-02,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.12,OpenSSL,3.0.2,OpenSSL Project,
+WEB-02,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.12,OpenSSH,9.6p1,OpenBSD,
+WEB-02,server,linux,Ubuntu 22.04 LTS,22.04,critical,production,E-Commerce,web-team,10.0.1.12,nginx,1.24.0,F5,
+APP-01,server,linux,Debian 12,12,high,production,Payments,app-team,10.0.2.21,Apache Log4j,2.14.1,Apache Software Foundation,/opt/payments/lib
+APP-01,server,linux,Debian 12,12,high,production,Payments,app-team,10.0.2.21,xz,5.6.0,Tukaani,
+APP-01,server,linux,Debian 12,12,high,production,Payments,app-team,10.0.2.21,OpenSSH,9.2p1,OpenBSD,
+BUILD-01,server,linux,CentOS 6,6.10,low,test,Engineering,devops,10.0.9.5,GNU Bash,4.1.2,GNU Project,
+BUILD-01,server,linux,CentOS 6,6.10,low,test,Engineering,devops,10.0.9.5,OpenSSL,1.0.1e,OpenSSL Project,
+FILE-01,server,windows,Microsoft Windows Server 2019 Standard,10.0.17763.1999,medium,production,IT,infra-team,10.0.3.31,7-Zip 19.00 (x64),19.00,Igor Pavlov,C:\Program Files\7-Zip
+FILE-01,server,windows,Microsoft Windows Server 2019 Standard,10.0.17763.1999,medium,production,IT,infra-team,10.0.3.31,Notepad++ (64-bit x64),8.6.4,Notepad++ Team,C:\Program Files\Notepad++
+PC-FIN-07,workstation,windows,Microsoft Windows 10 Enterprise,10.0.19045.4651,high,production,Finance,j.doe,10.0.50.107,Google Chrome,127.0.6533.100,Google LLC,C:\Program Files\Google\Chrome
+PC-FIN-07,workstation,windows,Microsoft Windows 10 Enterprise,10.0.19045.4651,high,production,Finance,j.doe,10.0.50.107,7-Zip 24.08 (x64),24.08,Igor Pavlov,C:\Program Files\7-Zip
+PC-FIN-07,workstation,windows,Microsoft Windows 10 Enterprise,10.0.19045.4651,high,production,Finance,j.doe,10.0.50.107,Mozilla Firefox (x64 en-US),128.0,Mozilla,C:\Program Files\Mozilla Firefox
+PC-HR-02,workstation,windows,Microsoft Windows 10 Enterprise,10.0.19045.4651,medium,production,HR,a.smith,10.0.50.122,Google Chrome,131.0.6778.86,Google LLC,C:\Program Files\Google\Chrome
+PC-HR-02,workstation,windows,Microsoft Windows 10 Enterprise,10.0.19045.4651,medium,production,HR,a.smith,10.0.50.122,7-Zip 24.09 (x64),24.09,Igor Pavlov,C:\Program Files\7-Zip
+PC-DEV-11,workstation,macos,macOS Sonoma,14.5,low,production,Engineering,r.lee,10.0.60.11,Google Chrome,115.0.5790.170,Google LLC,/Applications/Google Chrome.app
+PC-DEV-11,workstation,macos,macOS Sonoma,14.5,low,production,Engineering,r.lee,10.0.60.11,xz,5.4.6,Tukaani,

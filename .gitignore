@@ -1,0 +1,42 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+logs/
+*.log
+.idea/
+.vscode/
+.DS_Store
+*.tar
+.env
+.env.*
+*.env
+!*.example
+*.pem
+*.key
+*.pfx
+
+# project specifics
+data/
+tools/
+keys/
+shared/
+*.tsbuildinfo
+frontend/dist/
+
+
+# local-only material
+handover.pdf
+*.tmp
+
+# your software catalogue stays local
+catalog/*.csv
+
+# machine-local overrides
+docker-compose.override.yaml
+local/

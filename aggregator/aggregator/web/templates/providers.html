@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Providers") }}{% endblock %}{% block refresh %}20{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/database.svg" %}</span>{{ _("Providers") }}</h1>
+<div class="grid cols-3">{% for c in cards %}{{ m.provider_card(c) }}{% endfor %}</div>
+<div class="card flush">
+  <h2>{{ _("Recent sync runs") }}</h2>
+  {% include "_runs.html" %}
+</div>
+{% endblock %}

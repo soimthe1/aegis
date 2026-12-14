@@ -1,0 +1,25 @@
+/* Reports & Analytics. Tokens + logical properties only. */
+.rep-kpi { display: flex; flex-direction: column; overflow: hidden; }
+.rep-kpi .kpi { padding-bottom: 6px; }
+.rep-spark { height: 38px; margin-top: auto; }
+.rep-row1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+.rep-row2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1500px) { .rep-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1280px) { .rep-row1 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .rep-row1, .rep-row2 { grid-template-columns: minmax(0, 1fr); } }
+.rep-ttr-pct { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 12px; font-weight: 700;
+  padding-inline-start: 22px; }
+.rep-stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-3); margin: 8px 0 10px; }
+.rep-stack i { display: block; height: 100%; }
+table.rep-mini { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rep-mini th { text-align: start; color: var(--muted); font-weight: 600; font-size: 11.5px; padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.rep-mini td { padding: 4px; border-bottom: 1px solid var(--border); }
+.rep-mini .num { text-align: end; font-variant-numeric: tabular-nums; }
+.rep-tab-head { display: flex; gap: 10px; align-items: center; padding: 12px 16px; }
+.rep-fmt { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 20px; padding-inline: 5px; border-radius: 4px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .03em; color: #fff; background: #8A9BB0; }
+.rep-fmt.pdf { background: var(--critical); } .rep-fmt.csv { background: var(--blue); color: var(--on-brand); } .rep-fmt.xlsx { background: #138A57; }
+.rep-tpl { padding: 9px 0; }
+.rep-tpl-ic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.rep-tpl-ic .icon { width: 20px; height: 20px; }
+.chip:disabled { opacity: .6; cursor: default; }

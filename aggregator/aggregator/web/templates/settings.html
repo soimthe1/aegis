@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block title %}{{ _("Settings") }}{% endblock %}
+{% block content %}
+<h1><span class="icon">{% include "icons/settings.svg" %}</span>{{ _("Settings") }} <span class="muted small">{{ _("read-only; edit config/config.yaml (config.prod.yaml in production) and restart") }}</span></h1>
+<div class="grid cols-2">
+  <div class="card">
+    <h2><span class="icon">{% include "icons/lock.svg" %}</span>{{ _("Signing") }}</h2>
+    <dl class="kv">
+      <dt>{{ _("Key id") }}</dt><dd class="mono">{{ signing.key_id }}</dd>
+      {% if signing.ok %}
+      <dt>{{ _("Public key") }}</dt><dd class="mono">{{ signing.public_key }}</dd>
+      <dt>{{ _("Fingerprint") }}</dt><dd class="hash">SHA-256 {{ signing.fingerprint }}</dd>
+      {% else %}<dt>{{ _("Status") }}</dt><dd class="err">{{ signing.error }}</dd>{% endif %}
+    </dl>
+    <h2 style="margin-top:12px">7-Zip</h2>
+    <dl class="kv"><dt>{{ _("Executable") }}</dt><dd class="mono">{{ seven.path or '-' }}</dd><dt>{{ _("Version") }}</dt><dd class="mono">{{ seven.version }}</dd></dl>
+    <h2 style="margin-top:12px">{{ _("Paths and files") }}</h2>
+    <dl class="kv">
+      {% for k, v in paths.items() %}<dt>{{ _(k) }}</dt><dd class="mono">{{ v }}</dd>{% endfor %}
+      <dt>{{ _("Config loaded") }}</dt><dd class="mono">{{ files|join(', ') }}</dd>
+      <dt>APP_ENV</dt><dd class="mono">{{ app_env }}</dd>
+    </dl>
+    <h2 style="margin-top:12px">{{ _("Secrets (environment)") }}</h2>
+    <table>{% for n, present in secrets_present.items() %}<tr><td class="mono">{{ n }}</td><td>{{ m.pill('ok', 'set') if present else m.pill('unknown', 'not set') }}</td></tr>{% endfor %}</table>
+    <p class="muted small">{{ _("Values are never shown.") }}</p>
+  </div>
+  <div class="card"><h2>{{ _("Effective configuration") }}</h2><pre class="code">{{ config }}</pre></div>
+</div>
+{% endblock %}

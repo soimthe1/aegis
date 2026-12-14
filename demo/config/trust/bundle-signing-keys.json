@@ -1,0 +1,14 @@
+{
+  "_comment": "Demo trust store: accepts only the bundled demo baseline.",
+  "keys": [
+    {
+      "key_id": "agg-test-2026-01",
+      "algorithm": "Ed25519",
+      "public_key": "iqRXzyB+53bUXJOCG4up5rOwI3zhQp4dEW8QUzNal2U=",
+      "status": "active",
+      "not_before": "2026-01-01T00:00:00Z",
+      "not_after": null,
+      "comment": "DEMO ONLY: key of the aggregator test suite that signed demo/seed/*.7z. Never trust it in a real installation."
+    }
+  ]
+}
